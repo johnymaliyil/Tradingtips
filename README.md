@@ -32,7 +32,8 @@ To try the app offline with generated sample data, run `npm run demo`. A yellow 
 
 - Stock prices come from Yahoo Finance's public daily chart endpoint. Data is delayed and is cached for 5 minutes.
 - Fund NAVs come from [mfapi.in](https://www.mfapi.in/). Each fund is found by name, preferring the *Direct Growth* plan.
-- If the data source can't be reached, the app falls back to sample data and shows a banner. To control this, set `DATA_MODE=live`, `DATA_MODE=demo` or `DATA_MODE=auto` (the default).
+- If prices can't be fetched, the app shows the reason instead of numbers. It never shows fake prices unless you start it with `npm run demo`.
+- To check the connection, open http://localhost:3000/api/status. The terminal also prints a live-price check when the app starts.
 
 ## Customising
 

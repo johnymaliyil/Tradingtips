@@ -132,7 +132,8 @@
       renderRegime();
       render(state.tab);
     } catch (e) {
-      $('#regime').innerHTML = `<span class="tone-critical">Could not load market data: ${esc(e.message)}</span>`;
+      $('#regime').innerHTML = `<span class="tone-critical">✕ ${esc(e.message)}</span>`;
+      ['top', 'recommended', 'swing'].forEach((t) => { const el = $(`#tab-${t} .loading`); if (el) el.textContent = 'No live data – see the message above.'; });
     }
   }
 

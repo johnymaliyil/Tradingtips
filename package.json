@@ -6,7 +6,7 @@
   "type": "commonjs",
   "scripts": {
     "start": "node server.js",
-    "demo": "DATA_MODE=demo node server.js"
+    "demo": "node server.js --demo"
   },
   "engines": {
     "node": ">=18"

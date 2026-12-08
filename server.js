@@ -1,7 +1,7 @@
 const path = require('path');
 const express = require('express');
 const { MARKETS } = require('./lib/universe');
-const { getHistory, getMany, getFund } = require('./lib/data');
+const { getHistory, getMany, getFund, status, MODE } = require('./lib/data');
 const { analyze, marketRegime, recommend, swingSetups } = require('./lib/strategy');
 const { sma, rsi } = require('./lib/indicators');
 
@@ -20,6 +20,8 @@ app.get('/api/markets', (req, res) => {
   res.json(Object.fromEntries(Object.entries(MARKETS).map(([k, m]) => [k, { name: m.name, index: m.index, indexName: m.indexName, currency: m.currency }])));
 });
 
+app.get('/api/status', wrap(async (req, res) => res.json(await status())));
+
 // Full market scan: regime, movers, recommendations, swing setups.
 app.get('/api/scan', wrap(async (req, res) => {
   const key = String(req.query.market || 'IN').toUpperCase();
@@ -31,6 +33,10 @@ app.get('/api/scan', wrap(async (req, res) => {
     getHistory(m.index, '1y').catch(() => null),
   ]);
   const stocks = Object.values(results).map(analyze).filter(Boolean);
+  if (!stocks.length) {
+    const why = Object.values(errors)[0] || 'unknown error';
+    return res.status(503).json({ error: `Could not get live prices from Yahoo Finance (${why}). Check your internet connection, then click Refresh.` });
+  }
   const indexA = indexHist ? analyze(indexHist) : null;
   if (indexA) indexA.name = m.indexName;
   const regime = marketRegime(indexA, stocks);
@@ -102,4 +108,9 @@ app.get('/api/fund', wrap(async (req, res) => {
   res.json({ ...f, nav: lastP?.value, navDate: lastP?.time, ret1m: back(30), ret3m: back(91), ret1y: back(365), ret3y: back(1095), points: pts.slice(-1300) });
 }));
 
-app.listen(PORT, () => console.log(`TradingTips running at http://localhost:${PORT}`));
+app.listen(PORT, async () => {
+  console.log(`TradingTips running at http://localhost:${PORT}  (data: ${MODE})`);
+  const s = await status();
+  if (s.ok) console.log(s.sample ? `Live prices OK – e.g. YESBANK = ${s.sample.price}` : s.note);
+  else console.log(`WARNING: cannot get live prices: ${s.error}`);
+});
