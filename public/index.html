@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TradingTips – Stock Tracker</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">TradingTips</div>
+    <div class="controls">
+      <label>Market
+        <select id="market">
+          <option value="IN">India (NSE)</option>
+          <option value="US">United States</option>
+        </select>
+      </label>
+      <button id="refresh" class="btn">Refresh</button>
+    </div>
+  </header>
+
+  <section id="regime" class="regime" aria-live="polite"></section>
+  <div id="demo-banner" class="banner" hidden>
+    Showing <strong>sample data</strong>: the live data source could not be reached. Prices and signals below are not real.
+  </div>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="top" class="active">Top Stocks</button>
+    <button role="tab" data-tab="recommended">Recommended</button>
+    <button role="tab" data-tab="swing">Swing Trades</button>
+    <button role="tab" data-tab="portfolio">My Portfolio</button>
+    <button role="tab" data-tab="longterm">Long-term List</button>
+    <button role="tab" data-tab="funds">Funds &amp; ETFs</button>
+  </nav>
+
+  <main>
+    <section id="tab-top" class="tab active"></section>
+    <section id="tab-recommended" class="tab"></section>
+    <section id="tab-swing" class="tab"></section>
+    <section id="tab-portfolio" class="tab"></section>
+    <section id="tab-longterm" class="tab"></section>
+    <section id="tab-funds" class="tab"></section>
+  </main>
+
+  <footer class="footer">
+    For education and tracking only, not investment advice. Signals are rule-based screens on delayed daily data. Do your own research and manage risk.
+  </footer>
+
+  <!-- Chart drawer -->
+  <aside id="drawer" class="drawer" hidden aria-label="Chart">
+    <div class="drawer-head">
+      <div>
+        <div id="ch-title" class="ch-title"></div>
+        <div id="ch-sub" class="muted"></div>
+      </div>
+      <button id="ch-close" class="btn ghost" aria-label="Close chart">✕</button>
+    </div>
+    <div class="ranges" id="ch-ranges">
+      <button data-r="3mo">3M</button><button data-r="6mo">6M</button><button data-r="1y" class="active">1Y</button><button data-r="2y">2Y</button><button data-r="5y">5Y</button>
+    </div>
+    <div id="ch-legend" class="legend"></div>
+    <div id="ch-main" class="ch-main"></div>
+    <div class="muted small pane-label">RSI (14) · 30 / 70 bands</div>
+    <div id="ch-rsi" class="ch-rsi"></div>
+    <div id="ch-info" class="ch-info"></div>
+  </aside>
+  <div id="scrim" class="scrim" hidden></div>
+
+  <script src="/vendor/lightweight-charts.js"></script>
+  <script src="defaults.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
