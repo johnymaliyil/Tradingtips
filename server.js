@@ -2,7 +2,7 @@ const path = require('path');
 const express = require('express');
 const { MARKETS } = require('./lib/universe');
 const { getHistory, getMany, getFund, status, MODE } = require('./lib/data');
-const { analyze, marketRegime, recommend, swingSetups } = require('./lib/strategy');
+const { analyze, marketRegime, recommend, swingSetups, breakoutWatch } = require('./lib/strategy');
 const { sma, rsi } = require('./lib/indicators');
 
 const app = express();
@@ -27,7 +27,7 @@ app.get('/api/scan', wrap(async (req, res) => {
   const key = String(req.query.market || 'IN').toUpperCase();
   const m = MARKETS[key];
   if (!m) return res.status(400).json({ error: 'Unknown market' });
-  const symbols = [...new Set([...m.symbols, ...parseSymbols(req.query.extra)])];
+  const symbols = [...new Set([...m.symbols, ...(m.smallMid || []), ...parseSymbols(req.query.extra)])];
   const [{ results, errors }, indexHist] = await Promise.all([
     getMany(symbols, '1y'),
     getHistory(m.index, '1y').catch(() => null),
@@ -54,6 +54,7 @@ app.get('/api/scan', wrap(async (req, res) => {
     },
     recommendations: recommend(stocks, regime),
     swing: swingSetups(stocks, regime),
+    breakoutWatch: breakoutWatch(stocks, regime),
     stocks,
     errors,
   });

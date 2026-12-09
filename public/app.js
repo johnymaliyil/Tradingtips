@@ -225,6 +225,10 @@
         <div id="swing-ideas"><div class="loading">Loading prices…</div></div>
       </div>
       <div class="card" style="margin-top:16px">
+        <div class="section-head"><h2>Breakout watch</h2><span class="muted small">Quality uptrends coiling in a tight range just below resistance · buy only if it closes above the pivot on strong volume</span></div>
+        <div id="swing-watch">${state.scan ? '' : '<div class="loading">Loading market data…</div>'}</div>
+      </div>
+      <div class="card" style="margin-top:16px">
         <div class="section-head"><h2>Scanner setups</h2><span class="muted small">Pullbacks, breakouts and oversold bounces found in tracked stocks · entry = last close · target set for at least 2:1 reward-to-risk</span></div>
         <div id="swing-scan">${state.scan ? '' : '<div class="loading">Loading market data…</div>'}</div>
       </div>`;
@@ -252,6 +256,17 @@
         { key: 'reasons', label: 'Why', left: true, nosort: true, fmt: (r) => `<span class="muted small">${r.reasons.map(esc).join(' · ')}</span>` },
       ], state.scan.swing, { empty: 'No swing setups right now. They appear when a stock pulls back in an uptrend, breaks out on volume, or bounces from oversold.' });
       swingPlans = Object.fromEntries(state.scan.swing.map((s) => [s.symbol, s]));
+      $('#swing-watch').innerHTML = table('watch', [
+        symCol, { key: 'close', label: 'Price', fmt: (r) => money(r.close, c) }, chgCol,
+        { key: 'pivot', label: 'Buy above', fmt: (r) => money(r.pivot, c) },
+        { key: 'distPct', label: 'To pivot', fmt: (r) => `${num(r.distPct, 1)}%` },
+        { key: 'stop', label: 'Stop', fmt: (r) => money(r.stop, c) },
+        { key: 'target', label: 'Target', fmt: (r) => money(r.target, c) },
+        { key: 'riskPct', label: 'Risk', fmt: (r) => `${num(r.riskPct, 1)}%` },
+        { key: 'score', label: 'Score', fmt: (r) => `${r.score}` },
+        { key: 'reasons', label: 'Why', left: true, nosort: true, fmt: (r) => `<span class="muted small">${r.reasons.map(esc).join(' · ')}</span>` },
+      ], state.scan.breakoutWatch || [], { empty: 'No stock is coiling just below a breakout level right now.' });
+      for (const w of state.scan.breakoutWatch || []) if (!swingPlans[w.symbol]) swingPlans[w.symbol] = { setup: 'Breakout watch', entry: w.pivot, stop: w.stop, target: w.target };
     }
 
     if (!ideas.length) { $('#swing-ideas').innerHTML = '<div class="empty">No swing ideas yet. Add one above.</div>'; return; }
